@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b8caa5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Мои рецепти</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Onest:wght@300;400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clean, modern, friendly; a polished recipe website.
+   IDEA: a contemporary food site: slim nav with search, soft sage banner with a photo, "what to cook?" chips, photo cards.
+   PICTURE: the banner with the newest recipe photos, then the card grid where every photo sits in a rounded frame under its title.
+   COLOUR and TYPE: white ground, soft sage panels, dark green footer, warm amber accent, dark cocoa ink and milky orange pill buttons, grey recipe area, amber favourite cards; Lora serif headings with italic accents, Onest light text.
+   LAYOUT: nav, banner, centred chips, tags and sort row, card grid, navy footer. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#15120d);--soft:light-dark(#b8caa5,#2a3b2c);--card:light-dark(#ffffff,#22201d);--ink:light-dark(#3b2a1d,#f3eee6);--mute:light-dark(#7a7368,#b5ab9c);
+--blue:light-dark(#c27400,#f7b84a);--amb:light-dark(#f6a823,#f0a530);--navy:#f5c38e;--line:light-dark(#efe8dc,#352c20);--butter:light-dark(#f6a823,#f0a530);--acc:light-dark(#e06a55,#f08a70)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 'Source Serif 4',Georgia,serif;overflow-x:clip}
+h1,h2,h3{font-family:Lora,Georgia,serif;font-weight:500;line-height:1.12;margin:0;text-wrap:balance}
+b,strong{font-weight:600}
+h1 em,h2 em{font-style:italic;font-weight:400;color:var(--blue)}
+.banner h1 em{color:light-dark(#fff,#f5c38e)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.in{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.nav .in{display:flex;align-items:center;gap:16px;min-height:70px}
+.logo{font-family:Lora,Georgia,serif;font-weight:500;font-size:22px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.logo span{color:var(--blue);font-style:italic}
+.sbox{position:relative;flex:1;max-width:420px;margin-inline-start:auto;display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:0 6px 0 16px}
+.sbox svg{flex:none;color:var(--mute)}
+.sbox input{flex:1;border:0;background:none;min-height:44px;font-size:16px;outline:none}
+.acts{display:flex;gap:8px}
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:500;white-space:nowrap}
+.btn.pri{background:var(--navy);border-color:var(--navy);color:#3b2a1d}
+:root:not([data-theme=light]) .btn.pri{background:#f5c38e;border-color:#f5c38e;color:#3b2a1d}
+.banner{margin-top:20px;background:var(--soft);border-radius:28px;padding:clamp(18px,3vw,30px);overflow:hidden}
+.banner .tx{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:10px 20px;margin-bottom:16px}
+.arr{display:flex;gap:6px}.arr button{width:44px;height:44px;border-radius:50%;border:0;background:var(--bg);color:var(--ink);font-size:18px}
+.pre{display:inline-block;font-size:13px;font-weight:500;background:var(--bg);border-radius:999px;padding:6px 14px;color:var(--mute)}
+.banner h1{font-size:clamp(28px,3.6vw,42px);margin-top:10px}
+.count{margin:6px 0 0;color:light-dark(#2b3a24,#c9d6bd);font-weight:600}
+.bimg{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:thin;padding-bottom:6px;overscroll-behavior-x:contain}
+.hc{position:relative;flex:none;width:clamp(170px,42vw,230px);height:clamp(200px,48vw,240px);scroll-snap-align:start;border:0;padding:0;border-radius:20px;overflow:hidden;background:var(--card);text-align:start;color:#fff}
+.hc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .4s}
+.hc:hover img{transform:scale(1.04)}
+.hc .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--blue)}.hc .ph svg{width:34%;height:auto}
+.hc b{position:absolute;left:0;right:0;bottom:0;padding:28px 14px 12px;font-family:Lora,Georgia,serif;font-weight:500;font-size:17px;line-height:1.2;background:linear-gradient(transparent,#000000a8)}
+.tb{position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;gap:4px;background:#fffffff0;color:#3b2a1d;border-radius:999px;padding:3px 10px 3px 7px;font-size:12px;font-weight:600;white-space:nowrap}
+.tb svg{width:14px;height:14px}
+.tl2{list-style:none;padding:0;margin:0}.tl2 li{padding:14px 0;border-bottom:1px solid var(--line)}
+.shr{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.shr a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.what{text-align:center;padding-top:clamp(36px,5vw,60px)}
+.what h2{font-size:clamp(26px,3.2vw,36px)}
+.cats,.time{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:18px}
+.time{margin-top:10px}
+.nl,.pill{min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:500;font-size:14px;display:inline-flex;align-items:center;gap:7px}
+.nl svg,.pill svg{width:18px;height:18px;flex:none}
+.nl b{font-weight:600;color:var(--mute);font-size:12px}
+.nl[aria-current=true],.pill[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#3b2a1d}
+:root:not([data-theme=light]) .nl[aria-current=true],:root:not([data-theme=light]) .pill[aria-pressed=true]{background:#f5c38e;color:#3b2a1d}
+.nl[aria-current=true] b{color:inherit;opacity:.7}
+.time>span{font-weight:500;color:var(--mute);font-size:14px;margin-inline-end:4px}
+.sec{background:light-dark(#efefec,#1a1917);border-radius:28px;padding:clamp(20px,3vw,34px);margin:34px 0 60px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.head h2{font-size:clamp(22px,2.4vw,28px)}
+.head select{min-height:42px;border-radius:999px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:15px;font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:26px}
+.chip{min-height:34px;padding:0 12px;border-radius:999px;border:0;background:var(--soft);color:var(--ink);font-size:13px;font-weight:500}
+.chip[aria-pressed=true]{background:var(--amb);color:#3b2a1d}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:18px}
+.card{position:relative;background:var(--card);border-radius:22px;padding:18px 14px 14px;display:flex;flex-direction:column;gap:12px;transition:transform .2s,box-shadow .2s}
+.card:hover{transform:translateY(-4px);box-shadow:0 14px 30px #7a4a2614}
+.card.fv{background:var(--butter);color:#3b2a1d}
+.card h3{font-size:19px;padding:0 44px 0 4px;min-height:2.3em}
+.cat{font-size:12px;font-weight:500;color:var(--blue);padding:0 4px;margin-bottom:-6px}
+.card.fv .cat{color:#5a3a00}
+.plate{position:relative;aspect-ratio:1/1;border-radius:16px;overflow:hidden}
+.plate img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.plate .ph{position:absolute;inset:0;display:grid;place-items:center;background:var(--soft);color:var(--amb)}
+.plate .ph svg{width:34%;height:auto}
+.badge{position:absolute;right:10px;top:10px;background:#fff;color:#3b2a1d;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.ip{font-size:13px;color:var(--mute);margin:0;padding:0 4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card.fv .ip{color:#4a3a1c}
+.go{margin-top:auto;display:flex;justify-content:space-between;align-items:center;background:#f5c38e;color:#3b2a1d;border-radius:999px;min-height:44px;padding:0 6px 0 18px;font-size:14px;font-weight:500}
+.go i{width:32px;height:32px;border-radius:50%;background:#fff;color:#3b2a1d;display:grid;place-items:center;font-style:normal}
+.open{position:absolute;inset:0;border:0;background:none;border-radius:22px}
+.fav{position:absolute;top:10px;right:8px;width:44px;height:44px;border-radius:50%;border:0;background:none;font-size:20px;color:var(--mute);z-index:1}
+.fav.on{color:var(--acc)}
+.empty{grid-column:1/-1;text-align:center;padding:56px 16px;color:var(--mute);background:var(--card);border-radius:22px}
+.empty h2{color:var(--ink);font-size:24px;margin-bottom:8px}
+.note{padding:14px 18px;border-radius:16px;background:var(--butter);color:#3b2a1d;margin-bottom:18px;font-weight:600}
+footer{background:light-dark(#2e4a3b,#1a2b20);color:#eef1e6;padding:40px 0}
+footer .in{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:center}
+footer .logo{color:inherit}footer .logo span{color:#c9dbb4}
+dialog{border:0;border-radius:28px;padding:0;width:min(820px,94vw);max-height:92vh;background:var(--bg);color:var(--ink);box-shadow:0 24px 70px #0006}
+dialog::backdrop{background:#5a3a22aa}
+.dh{position:sticky;top:0;background:light-dark(#9bb287,#2a3b2c);padding:22px 26px;display:flex;justify-content:space-between;gap:12px;align-items:start;z-index:2}
+.dh h2{font-size:clamp(24px,3.4vw,34px)}
+.dh .cat{display:inline-block;padding:3px 12px;margin:0 0 8px;border-radius:999px;background:#2e4a3b;color:#fff;font-weight:600}
+.dh .meta{color:#fff!important;font-weight:600}
+.dh .x{background:#2e4a3b;color:#fff}
+.x{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:#f5c38e;color:#3b2a1d;font-size:18px}
+.db{padding:24px 26px 26px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:32px}
+.db h3{font-size:21px;margin:0 0 12px}
+.meta{display:flex;gap:14px;font-size:14px;font-weight:500;color:var(--mute);flex-wrap:wrap;margin-top:8px}
+.ing{list-style:none;padding:0;margin:0}
+.ing li label{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.ing input{width:20px;height:20px;flex:none;margin-top:3px;accent-color:var(--blue)}
+.ing input:checked+span{text-decoration:line-through;color:var(--mute)}
+.ing .grp{font-weight:600;color:var(--blue);padding:16px 0 2px}
+.steps{padding:0;margin:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:42px minmax(0,1fr);gap:10px;margin-bottom:14px}
+.steps li::before{content:counter(s);font-weight:600;font-size:14px;color:#3b2a1d;background:var(--amb);border-radius:50%;width:32px;height:32px;display:grid;place-items:center}
+.gal.one{justify-content:center}.gal.one .ph1{display:flex;justify-content:center;flex:1;min-width:0}.gal.one .ph1 img{width:auto;max-width:100%;height:auto;max-height:460px;aspect-ratio:auto;object-fit:contain;border-radius:18px}
+.sp{display:block;width:100%;max-width:360px;border-radius:16px;margin:10px 0 6px}
+.foot{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px;padding-top:18px;border-top:1px solid var(--line)}
+.src a{color:var(--blue);font-weight:500;overflow-wrap:anywhere}
+.gal{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 26px 0}
+.gal img{flex:none;height:clamp(200px,34vh,320px);aspect-ratio:864/986;object-fit:cover;border-radius:18px;scroll-snap-align:start}
+form .db{display:grid;gap:16px}
+.f2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+label.f,div.f{display:grid;gap:5px;font-weight:500;font-size:15px}
+.f small{font-weight:500;color:var(--mute)}
+.f input,.f select,.f textarea{min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:10px 14px;font-size:16px;font-weight:500}
+.f textarea{min-height:140px;resize:vertical;line-height:1.5}
+.tagpick{display:flex;flex-wrap:wrap;gap:6px}
+.phs{display:flex;flex-wrap:wrap;gap:8px}.phs .ph{position:relative;width:88px;height:88px}.phs .ph img{width:100%;height:100%;object-fit:cover;border-radius:14px}
+.phx{position:absolute;top:-8px;right:-8px;width:32px;height:32px;border-radius:50%;border:0;background:#f5c38e;color:#3b2a1d;font-size:14px}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#7a4a26;color:#fff;padding:10px 12px 10px 20px;border-radius:999px;display:none;gap:12px;align-items:center;z-index:9;font-weight:600;max-width:92vw;box-shadow:0 10px 30px #0004}
+.toast.on{display:flex}.toast button{min-height:40px;border:0;border-radius:999px;background:var(--butter);color:#3b2a1d;padding:0 16px;font-weight:500}
+.busy{display:flex;gap:10px;align-items:center;justify-content:center;font-weight:600}
+.spin{width:22px;height:22px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--blue);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.card,.spin{transition:none;animation:none}}
+@media(max-width:820px){.nav .in{flex-wrap:wrap;padding-block:10px;gap:10px}.sbox{order:3;flex-basis:100%;max-width:none}.acts{margin-inline-start:auto}.banner{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.cols,.f2{grid-template-columns:minmax(0,1fr)}.dh{padding:18px}.db{padding:18px}.gal{padding:14px 18px 0}.btn{padding:0 14px}}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 12px 30px rgb(0 0 0/.12);padding:6px;z-index:30;display:none}.sugg.on{display:block}.sugg button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:none;border:0;padding:8px 10px;border-radius:12px;font:inherit;color:inherit;cursor:pointer}.sugg button:hover,.sugg button:focus-visible{background:var(--bg2,#efefec)}.sugg img,.sugg .si{width:40px;height:40px;border-radius:10px;object-fit:cover;flex:none;background:#efefec}.sugg small{display:block;color:var(--mute);font-size:13px}.sugg .all{justify-content:center;font-weight:600;color:var(--mute)}.sugg p{margin:8px 10px;color:var(--mute)}
+button,input,select,textarea,.sbox,#time span,.chip,.pill,.nl,.btn,.cat,.tb,.count,.pre,#shown,.sugg small{font-family:Onest,system-ui,sans-serif}
+</style>
+</head>
+<body>
+<nav class="nav" id="top"><div class="in">
+  <a class="logo" href="#top">Мои <span>рецепти</span></a>
+  <label class="sbox"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+    <input id="q" type="search" placeholder="Пребарај рецепт, состојка, #хаштаг" aria-label="Пребарај рецепти" autocomplete="off" enterkeyhint="search"><div class="sugg" id="sugg" role="listbox"></div></label>
+  <div class="acts">
+    <button class="btn pri" id="add">+ Нов рецепт</button><button class="btn" id="setb" aria-label="Поставки" title="Поставки">⚙</button>
+  </div>
+</div></nav>
+<div class="in">
+  <header class="banner">
+    <div class="tx"><div><span class="pre">Последно додадени</span>
+      <h1>Брзо, вкусно и <em>од мојата кујна</em></h1>
+      <p class="count" id="count">Се вчитува…</p></div>
+      <div class="arr"><button id="prv" aria-label="Претходни">←</button><button id="nxt" aria-label="Следни">→</button></div></div>
+    <div class="bimg" id="bimg"></div>
+  </header>
+  <section class="what">
+    <h2>Што да <em>готвам</em>?</h2>
+    <nav class="cats" id="tabs" aria-label="Категории"></nav>
+    <div class="time" role="group" aria-label="Време на подготовка" id="time"></div>
+  </section>
+  <section class="sec" id="recepti">
+    <div class="head"><h2 id="ttl">Сите рецепти</h2>
+      <div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap"><span id="shown" style="color:var(--mute);font-weight:600"></span><button class="btn" id="trash" hidden>Корпа</button>
+      <select id="sort" aria-label="Подреди"><option value="new">Најнови прво</option><option value="az">По азбука</option><option value="fast">Најбрзи прво</option></select></div></div>
+    <div id="warn"></div>
+    <div class="tags" id="tagbar" aria-label="Хаштагови"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+</div>
+<footer><div class="in"><span class="logo">Мои <span>рецепти</span></span><span>Рецептите се чуваат на GitHub и се достапни од секој уред.</span></div></footer>
+
+<dialog id="view"></dialog>
+<dialog id="edit"><form id="ef" method="dialog"></form></dialog>
+<dialog id="imp"></dialog>
+<dialog id="trashd"></dialog>
+<dialog id="imgd"></dialog>
+<dialog id="setd"></dialog>
+<input type="file" id="file" accept="image/*" multiple hidden>
+<input type="file" id="phfile" accept="image/*" multiple hidden>
+<div class="toast" id="toast" role="status"><span id="tmsg"></span><button id="tbtn" hidden>Врати</button></div>
+
+<script>
+{
+const CATS=["Појадок","Главно јадење","Ужина","Десерт","Салати и прилози"];
+const TAGS=["брзо","едноставно","малку_состојки","солено","благо","омилено","за_деца","од_мама","без_глутен","посно","без_печење","може_однапред","здраво"];
+const TIMES=[[0,"Било колку"],[15,"до 15 мин"],[30,"до 30 мин"],[60,"до 1 час"]];
+const ICON={
+"Појадок":'<path d="M14 26h30v10a14 14 0 0 1-14 14h-2a14 14 0 0 1-14-14z"/><path d="M44 30h4a6 6 0 0 1 0 12h-5"/><path d="M10 56h40"/><path d="M22 20c0-4 4-4 4-8M30 20c0-4 4-4 4-8"/>',
+"Главно јадење":'<circle cx="32" cy="34" r="20"/><circle cx="32" cy="34" r="12"/><path d="M6 14v12a4 4 0 0 0 4 4v24M10 14v10M14 14v12a4 4 0 0 1-4 4M58 14c-4 2-6 8-6 16h6v24"/>',
+"Ужина":'<path d="M32 22c-6-6-20-4-20 12 0 12 8 22 14 22 3 0 4-2 6-2s3 2 6 2c6 0 14-10 14-22 0-16-14-18-20-12z"/><path d="M32 22c0-6 2-10 6-12M34 14c6-2 10 0 12 4-6 2-10 0-12-4z"/>',
+"Десерт":'<path d="M12 34h40v20H12z"/><path d="M12 42c5 4 8-4 13 0s8-4 14 0 8-4 13 0"/><path d="M16 34c0-8 7-12 16-12s16 4 16 12"/><path d="M32 22v-6"/><circle cx="32" cy="13" r="3"/>',
+"Салати и прилози":'<path d="M8 32h48a24 20 0 0 1-48 0z"/><path d="M18 32c-2-8 4-14 10-12M28 32c0-10 8-16 16-12-2 6-6 10-10 12M44 32c2-6 8-8 12-4"/>'};
+const icon=c=>`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[c]||ICON["Главно јадење"]}</svg>`;
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const normTag=t=>String(t).trim().replace(/^#+/,"").toLowerCase().replace(/\s+/g,"_");
+const authLabel=u=>{const m=String(u).match(/instagram\.com\/([\w.]+)/i);return m?"@"+m[1]:String(u).replace(/^https:\/\/(www\.)?/,"").replace(/[?#].*$/,"").replace(/\/$/,"")};
+const safeUrl=u=>/^https:\/\//i.test(u||"")?u:"";
+let all=[],recipes=[],db=null,col=null,loaded=false,sample=null,assets=null;
+const pid=x=>/^[\w-]+$/.test(String(x))?String(x):"";const purl=x=>LOCALPH[pid(x)]||"slike/"+pid(x)+".jpg";
+const st={q:"",cat:"",time:0,tags:new Set(),sort:"new"};
+try{const s=JSON.parse(localStorage.getItem("rec-filters")||"{}");if(s.time)st.time=s.time;if(s.sort)st.sort=s.sort}catch(e){}
+$("#sort").value=st.sort;
+
+function saveFilters(){try{localStorage.setItem("rec-filters",JSON.stringify({time:st.time,sort:st.sort}))}catch(e){}}
+function toast(msg,undo){const t=$("#toast");$("#tmsg").textContent=msg;const b=$("#tbtn");b.hidden=!undo;b.onclick=()=>{undo();t.classList.remove("on")};t.classList.add("on");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("on"),undo?8000:3500)}
+const mins=m=>!m?"":m<60?m+" мин":Math.floor(m/60)+" ч"+(m%60?" "+m%60+" мин":"");
+
+const LAT=[["shch","шч"],["sh","ш"],["ch","ч"],["zh","ж"],["dj","ѓ"],["gj","ѓ"],["kj","ќ"],["lj","љ"],["nj","њ"],["dz","ѕ"],["dzh","џ"],["a","а"],["b","б"],["c","ц"],["d","д"],["e","е"],["f","ф"],["g","г"],["h","х"],["i","и"],["j","ј"],["k","к"],["l","л"],["m","м"],["n","н"],["o","о"],["p","п"],["q","к"],["r","р"],["s","с"],["t","т"],["u","у"],["v","в"],["w","в"],["x","кс"],["y","ј"],["z","з"],["š","ш"],["č","ч"],["ž","ж"],["ć","ќ"],["đ","ѓ"]].sort((a,b)=>b[0].length-a[0].length);
+function translit(w){let o="",i=0;while(i<w.length){const m=LAT.find(([l])=>w.startsWith(l,i));if(m){o+=m[1];i+=m[0].length}else{o+=w[i];i++}}return o}
+function normS(t){return String(t||"").toLowerCase().replace(/[_#.,;:!?()]/g," ").replace(/ѐ/g,"е").replace(/ѝ/g,"и").replace(/\s+/g," ")}
+function qWords(q){return normS(q).split(" ").filter(Boolean).map(w=>/[a-zšččžćđ]/.test(w)?translit(w):w).map(w=>w.length>5?w.slice(0,-2):w.length>4?w.slice(0,-1):w)}
+function matches(r,ignoreCat){
+  if(!ignoreCat&&st.cat&&r.category!==st.cat)return false;
+  if(st.time&&!(r.time>0&&r.time<=st.time))return false;
+  for(const t of st.tags)if(!(r.tags||[]).includes(t))return false;
+  if(st.q){const ws=qWords(st.q);if(ws.length){const hay=normS([r.title,r.category,(r.tags||[]).join(" "),r.ingredients,r.steps,r.notes,r.author,r.source].join(" "));
+    if(!ws.every(w=>hay.includes(w)))return false}}
+  return true}
+
+function render(){
+  $("#count").textContent=loaded?(recipes.length?recipes.length+(recipes.length===1?" рецепт":" рецепти")+" во мојата збирка":"Збирката чека на првиот рецепт"):"Се вчитува…";
+  $("#time").innerHTML='<span>Имам време:</span>'+TIMES.map(([v,l])=>`<button class="pill" data-t="${v}" aria-pressed="${st.time===v}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${l}</button>`).join("");
+  const base=recipes.filter(r=>matches(r,true));
+  $("#tabs").innerHTML=[["","Сите"],...CATS.map(c=>[c,c])].map(([v,l])=>`<button class="nl" data-c="${esc(v)}" aria-current="${st.cat===v}">${v?icon(v):'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" aria-hidden="true"><rect x="8" y="8" width="20" height="20" rx="5"/><rect x="36" y="8" width="20" height="20" rx="5"/><rect x="8" y="36" width="20" height="20" rx="5"/><rect x="36" y="36" width="20" height="20" rx="5"/></svg>'}${esc(l)}<b>${v?base.filter(r=>r.category===v).length:base.length}</b></button>`).join("");
+  const used=new Set(recipes.flatMap(r=>r.tags||[]));const all=[...TAGS,...[...used].filter(t=>!TAGS.includes(t)).sort()];
+  $("#tagbar").innerHTML=all.map(t=>`<button class="chip" data-g="${esc(t)}" aria-pressed="${st.tags.has(t)}">#${esc(t)}</button>`).join("")+(st.tags.size||st.q||st.time||st.cat?'<button class="chip" id="clr">✕ Исчисти ги филтрите</button>':"");
+  $("#ttl").innerHTML=st.cat?esc(st.cat):"Сите <em>рецепти</em>";
+  const hp=[...recipes].sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||(b.created||0)-(a.created||0)).flatMap(r=>(r.photos||[]).slice(0,2)).map(pid).filter(Boolean).slice(0,2);
+  const lat=[...recipes].sort((a,b)=>(b.created||0)-(a.created||0)).slice(0,12);
+  const bk=lat.map(r=>r.id+(r.photos||[])[0]+r.time+r.title).join("|");
+  if($("#bimg").dataset.k!==bk||!$("#bimg").innerHTML){$("#bimg").dataset.k=bk;$("#bimg").innerHTML=lat.length?lat.map(r=>`<button class="hc" data-o="${esc(r.id)}" aria-label="Отвори ${esc(r.title)}">${pid((r.photos||[])[0]||"")?`<img src="${purl(r.photos[0])}" alt="">`:`<span class="ph">${icon(r.category)}</span>`}${r.time?`<span class="tb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>${mins(r.time)}</span>`:""}<b>${esc(r.title)}</b></button>`).join(""):""}
+
+  let list=recipes.filter(r=>matches(r));
+  const so={new:(a,b)=>(b.created||0)-(a.created||0),az:(a,b)=>a.title.localeCompare(b.title,"mk"),fast:(a,b)=>(a.time||1e4)-(b.time||1e4)}[st.sort];
+  list.sort((a,b)=>(b.fav?1:0)-(a.fav?1:0)||so(a,b));
+  $("#shown").textContent=loaded?`${list.length} од ${recipes.length}`:"";
+  if(!loaded){$("#grid").innerHTML='<div class="empty"><div class="busy"><div class="spin"></div>Ги вчитувам рецептите…</div></div>';return}
+  if(!list.length){$("#grid").innerHTML=recipes.length?'<div class="empty"><h2>Ништо не одговара</h2>Пробај со помалку филтри или друг збор.</div>':'<div class="empty"><h2>Додај го првиот рецепт</h2>Напиши го рачно или стави слика од екран и ќе го пополнам автоматски.</div>';return}
+  $("#grid").innerHTML=list.map(r=>`<article class="card${r.fav?" fv":""}">
+    <span class="cat">${esc(r.category||"Без категорија")}</span>
+    <h3>${esc(r.title)}</h3>
+    <button class="fav${r.fav?" on":""}" data-f="${esc(r.id)}" aria-label="${r.fav?"Отстрани од омилени":"Додај во омилени"}">${r.fav?"★":"☆"}</button>
+    <div class="plate">${(r.photos||[]).length?`<img src="${purl(r.photos[0])}" alt="" loading="lazy">`:`<div class="ph">${icon(r.category)}</div>`}${r.time?`<span class="badge">${mins(r.time)}</span>`:""}</div>
+    <p class="ip">${esc(ingLines(r.ingredients).filter(l=>!/:$/.test(l)).slice(0,6).map(l=>l.replace(/^[-•*]\s*/,"").replace(/\s*\(.*?\)/g,"")).join(", "))}</p>
+    <div class="go"><span>Види рецепт</span><i>→</i></div>
+    <button class="open" data-o="${esc(r.id)}" aria-label="Отвори ${esc(r.title)}"></button></article>`).join("")}
+
+function lines(s){return String(s||"").split("\n").map(x=>x.trim()).filter(Boolean)}
+const PAGE=location.origin+location.pathname;
+function lcIng(l){const t=l.replace(/^([-•*]\s*)/,"");const m=t.match(/^(\S+)/);if(!m)return l;const w=m[1];if(w.length>1&&w===w.toUpperCase())return l;return l.slice(0,l.length-t.length)+t.charAt(0).toLocaleLowerCase("mk")+t.slice(1)}
+function ingLines(x){return lines(x).map(l=>/:$/.test(l)?l:lcIng(l))}
+function ingText(x){return String(x||"").split("\n").map(l=>!l.trim()||/:\s*$/.test(l)?l:lcIng(l)).join("\n")}
+function shareText(r){const ing=ingLines(r.ingredients).map(l=>/:$/.test(l)?"\n"+l:"• "+l.replace(/^[-•*]\s*/,""));const st=lines(r.steps).map((l,i)=>(i+1)+". "+l.replace(/^\d+[.)]\s*/,""));
+  return [r.title,r.time?"Време: "+mins(r.time):"","","Состојки:",...ing,"","Подготовка:",...st,r.notes?"\n"+r.notes:"",r.author?"\nАвтор: "+authLabel(r.author):"",r.source&&safeUrl(r.source)?"Извор: "+r.source:""].filter((x,i,a)=>x!==""||a[i-1]!=="").join("\n").trim()}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast("Копирано. Сега залепи го каде сакаш.")}catch(e){const ta=document.createElement("textarea");ta.value=t;document.body.appendChild(ta);ta.select();let ok=false;try{ok=document.execCommand("copy")}catch(x){}ta.remove();toast(ok?"Копирано.":"Не успеав да копирам.")}}
+function openView(id){
+  const r=recipes.find(x=>x.id===id);if(!r)return;
+  const ing=ingLines(r.ingredients).map(l=>/:$/.test(l)?`<li class="grp">${esc(l.replace(/:$/,""))}</li>`:`<li><label><input type="checkbox"><span>${esc(l.replace(/^[-•*]\s*/,""))}</span></label></li>`).join("");
+  const sps=Array.isArray(r.stepPhotos)?r.stepPhotos:[];
+  const steps=lines(r.steps).map((l,i)=>`<li><span>${esc(l.replace(/^\d+[.)]\s*/,""))}${pid(sps[i]||"")?`<img class="sp" src="${purl(sps[i])}" alt="Чекор ${i+1}" loading="lazy">`:""}</span></li>`).join("");
+  const u=safeUrl(r.source);
+  $("#view").innerHTML=`<div class="dh"><div><span class="cat">${esc(r.category)}</span><h2>${esc(r.title)}</h2>
+    <div class="meta" style="margin-top:8px">${r.time?`<span>⏱ ${mins(r.time)}</span>`:""}${r.servings?`<span>${esc(r.servings)} порции</span>`:""}<span>${(r.tags||[]).map(t=>"#"+esc(t)).join(" ")}</span></div></div>
+    <button class="x" data-close aria-label="Затвори">✕</button></div>
+    ${(r.photos||[]).length?`<div class="gal${r.photos.length===1?" one":""}">${r.photos.length===1?`<div class="ph1"><img src="${purl(r.photos[0])}" alt="Фотографија од ${esc(r.title)}"></div>`:r.photos.map(p=>`<img src="${purl(p)}" alt="Фотографија од ${esc(r.title)}">`).join("")}</div>`:""}
+    <div class="db"><div class="cols">
+      <section><h3>Состојки</h3><ul class="ing">${ing||"<li>Нема внесено состојки.</li>"}</ul></section>
+      <section><h3>Подготовка</h3>${steps?`<ol class="steps">${steps}</ol>`:'<p style="color:var(--mute)">Чекорите сè уште не се внесени.</p>'}
+      ${r.notes?`<h3 style="margin-top:20px">Белешки</h3><p style="white-space:pre-line">${esc(r.notes)}</p>`:""}
+      ${r.source?`<p class="src">Извор: ${u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(u.replace(/^https:\/\/(www\.)?/,"").replace(/\/$/,""))}</a>`:esc(r.source)}</p>`:""}
+      ${r.author?`<p class="src">Автор: ${safeUrl(r.author)?`<a href="${esc(r.author)}" target="_blank" rel="noopener">${esc(authLabel(r.author))}</a>`:esc(r.author)}</p>`:""}</section>
+    </div>
+    <div class="foot" id="vfoot"><button class="btn pri" data-img="${esc(r.id)}">Сподели како слика</button><button class="btn" data-cp="text" data-id="${esc(r.id)}">Копирај рецепт</button><button class="btn" data-cp="link" data-id="${esc(r.id)}">Копирај линк</button>${db?`<button class="btn" data-e="${esc(r.id)}">Уреди</button><button class="btn ghost" data-d="${esc(r.id)}">Избриши</button>`:""}</div>
+    <div id="vconf"></div></div>`;
+  $("#view").showModal()}
+
+function openEdit(r){
+  const isNew=!r?.id;r=r||{};const tags=new Set(r.tags||[]);
+  const extra=[...tags].filter(t=>!TAGS.includes(t));
+  $("#ef").innerHTML=`<div class="dh"><h2>${isNew?"Нов рецепт":"Уреди рецепт"}</h2><button type="button" class="x" data-close aria-label="Затвори">✕</button></div>
+  <div class="db">
+    
+    <label class="f">Име на рецептот<input name="title" required value="${esc(r.title)}"></label>
+    <div class="f2">
+      <label class="f">Категорија<select name="category">${CATS.map(c=>`<option${c===(r.category||"Главно јадење")?" selected":""}>${esc(c)}</option>`).join("")}</select></label>
+      <label class="f">Време (минути)<input name="time" type="number" min="0" inputmode="numeric" value="${esc(r.time||"")}"></label>
+      <label class="f">Порции<input name="servings" value="${esc(r.servings)}"></label>
+    </div>
+    <div class="f">Хаштагови<div class="tagpick">${[...TAGS,...extra].map(t=>`<button type="button" class="chip" data-tp="${esc(t)}" aria-pressed="${tags.has(t)}">#${esc(t)}</button>`).join("")}</div>
+      <input name="newtags" placeholder="Нов хаштаг, на пр. божиќ (повеќе одделени со запирка)" style="margin-top:6px"></div>
+    <div class="f">Фотографии<div class="phs" id="phs"></div>${assets?'<button type="button" class="btn ghost" id="addph" style="justify-self:start">+ Додај фотографии</button>':""}</div>
+    <label class="f">Состојки <small>Една по ред. Ред што завршува со „:“ е наслов на група, на пр. „Глазура:“</small><textarea name="ingredients">${esc(r.ingredients)}</textarea></label>
+    <label class="f">Подготовка <small>Еден чекор по ред</small><textarea name="steps">${esc(r.steps)}</textarea></label>
+    <label class="f">Белешки<textarea name="notes" style="min-height:80px">${esc(r.notes)}</textarea></label>
+    <label class="f">Извор (линк или од кого е)<input name="source" value="${esc(r.source)}"></label>
+    <label class="f">Автор (име или линк до профилот)<input name="author" value="${esc(r.author)}"></label>
+    <div class="foot"><button class="btn pri" type="submit">Зачувај</button><button class="btn ghost" type="button" data-close>Откажи</button></div>
+  </div>`;
+  editPhotos=[...(r.photos||[])].map(pid).filter(Boolean);drawPhs();
+  $("#ef").dataset.id=r.id||"";$("#ef").dataset.created=r.created||"";$("#ef").dataset.fav=r.fav?"1":"";
+  $("#edit").showModal()}
+
+let editPhotos=[];
+function drawPhs(){const b=$("#phs");if(!b)return;b.innerHTML=editPhotos.length?editPhotos.map((p,i)=>`<div class="ph"><img src="${purl(p)}" alt=""><button type="button" class="phx" data-px="${i}" aria-label="Отстрани фотографија">✕</button></div>`).join(""):'<span style="color:var(--mute);font-weight:500">Нема фотографии.</span>'}
+async function uploadPhotos(files){if(!assets)return[];const out=[];for(const f of files){try{const id=await assets.upload(f);if(id)out.push(id)}catch(e){toast("Една фотографија не се качи.")}}return out}
+async function save(r){
+  if(!col){toast("Не може да се зачува: нема врска со складиштето.");return false}
+  const d={...r};delete d.id;
+  try{await col.doc(r.id).set(d);return true}catch(e){toast(e&&e.auth?"Клучот за уредување не важи. Провери во Поставки.":"Грешка при зачувување. Провери интернет и пробај повторно.");return false}}
+
+$("#ef").addEventListener("submit",async e=>{
+  e.preventDefault();const f=new FormData(e.target),ds=e.target.dataset;
+  const tags=[...e.target.querySelectorAll("[data-tp][aria-pressed=true]")].map(b=>b.dataset.tp);
+  String(f.get("newtags")||"").split(",").map(normTag).filter(Boolean).forEach(t=>tags.includes(t)||tags.push(t));
+  const r={id:ds.id||("r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),title:String(f.get("title")).trim(),category:f.get("category"),
+    time:parseInt(f.get("time"))||0,servings:String(f.get("servings")||"").trim(),tags,ingredients:ingText(f.get("ingredients")),steps:f.get("steps"),
+    notes:f.get("notes"),source:String(f.get("source")||"").trim(),author:String(f.get("author")||"").trim(),photos:editPhotos.slice(),stepPhotos:((recipes.find(x=>x.id===ds.id)||{}).stepPhotos||[]),fav:!!ds.fav,created:+ds.created||Date.now(),updated:Date.now()};
+  if(!r.title)return;
+  if(await save(r)){$("#edit").close();toast("Рецептот е зачуван.")}});
+
+document.addEventListener("click",async e=>{
+  const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+  if("close" in d){t.closest("dialog").close();return}
+  if(d.t!==undefined){st.time=+d.t;saveFilters();render()}
+  else if(d.c!==undefined){st.cat=d.c;render()}
+  else if(d.g){st.tags.has(d.g)?st.tags.delete(d.g):st.tags.add(d.g);render()}
+  else if(t.id==="clr"){st.tags.clear();st.q="";st.cat="";st.time=0;$("#q").value="";$("#sugg").classList.remove("on");saveFilters();render()}
+  else if(d.o)openView(d.o);
+  else if(d.f){const r=recipes.find(x=>x.id===d.f);if(r)save({...r,fav:!r.fav})}
+  else if(d.px!==undefined){editPhotos.splice(+d.px,1);drawPhs()}
+  else if(t.id==="addph"){$("#phfile").click()}
+  else if(t.id==="imgfill"){$("#edit").close();$("#file").click()}
+  else if(d.tp){t.setAttribute("aria-pressed",t.getAttribute("aria-pressed")!=="true")}
+  else if(d.sh){const p=$("#shr");if(p){p.hidden=!p.hidden;if(!p.hidden)p.scrollIntoView({block:"nearest"})}}
+  else if(d.cp){const r=recipes.find(x=>x.id===d.id);if(r)copy(d.cp==="text"?shareText(r):PAGE+"#"+r.id)}
+  else if(d.e){$("#view").close();openEdit(recipes.find(x=>x.id===d.e))}
+  else if(d.d){$("#vconf").innerHTML=`<div class="note" style="margin-top:14px">Да го преместам рецептот во корпа? Од корпата можеш да го вратиш кога сакаш.<div class="shr"><button class="btn pri" data-dy="${esc(d.d)}">Да, премести во корпа</button><button class="btn" data-dn="1">Не</button></div></div>`}
+  else if(d.dn){$("#vconf").innerHTML=""}
+  else if(d.dy){const r=all.find(x=>x.id===d.dy);if(!r)return;
+    if(await save({...r,deleted:true,deletedAt:Date.now()})){$("#view").close();toast(`„${r.title}“ е во корпа.`,()=>save({...r,deleted:false}))}}
+  else if(t.id==="trash"){openTrash()}
+  else if(d.img){const r=all.find(x=>x.id===d.img);if(r)makeImage(r)}
+  else if(t.id==="saveimg"){saveImg()}else if(t.id==="cpimg"){copyImg()}
+  else if(d.tr){const r=all.find(x=>x.id===d.tr);if(r&&await save({...r,deleted:false})){toast(`„${r.title}“ е вратен.`);openTrash()}}
+  else if(d.tx){const b=t.closest("li").querySelector(".tconf");b.hidden=false}
+  else if(d.txy){try{await col.doc(d.txy).delete();toast("Избришан засекогаш.");openTrash()}catch(e){toast("Не успеав да го избришам.")}}});
+let imgBlob=null,imgName="";
+function wrapT(c,t,w){const out=[];for(const para of String(t).split("\n")){let cur="";for(const x of para.split(" ")){const n=cur?cur+" "+x:x;if(c.measureText(n).width<=w||!cur)cur=n;else{out.push(cur);cur=x}}out.push(cur)}return out}
+async function makeImage(r){
+  let pngOk,pngNo;const pngP=new Promise((o,n)=>{pngOk=o;pngNo=n});let clipP=null;
+  try{if(navigator.clipboard&&window.ClipboardItem)clipP=navigator.clipboard.write([new ClipboardItem({"image/png":pngP})])}catch(e){clipP=null}
+  if(clipP)clipP.catch(()=>{});
+  const dlg=$("#imgd");dlg.innerHTML='<div class="dh"><h2>Слика од рецептот</h2><button class="x" data-close aria-label="Затвори">✕</button></div><div class="db"><div class="busy"><div class="spin"></div>Ја правам сликата…</div></div>';if(!dlg.open)dlg.showModal();
+  try{await Promise.all(["600 60px Lora","400 30px Onest","600 30px Onest","400 32px 'Source Serif 4'","italic 400 40px Lora"].map(f=>document.fonts.load(f)))}catch(e){}
+  const W=1080,P=72,c=document.createElement("canvas").getContext("2d");
+  let img=null;const p=(r.photos||[]).map(pid).filter(Boolean)[0];
+  if(p){img=await new Promise(res=>{const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src=purl(p);setTimeout(()=>res(im.naturalWidth?im:null),8000)})}
+  const ing=ingLines(r.ingredients),st=lines(r.steps).map(l=>l.replace(/^\d+[.)]\s*/,""));
+  const draw=(ctx,real)=>{let y=0;
+    ctx.fillStyle="#faf7f1";if(real)ctx.fillRect(0,0,W,ctx.canvas.height);
+    ctx.font="600 64px Lora";const tl=wrapT(ctx,r.title,W-2*P);const hh=P+50+tl.length*76+(r.time||(r.tags||[]).length?70:20)+30;
+    if(real){ctx.fillStyle="#9bb287";ctx.fillRect(0,0,W,hh);
+      ctx.font="600 26px Onest";const cw=ctx.measureText(r.category||"").width+36;ctx.fillStyle="#2e4a3b";ctx.beginPath();ctx.roundRect(P,P-6,cw,44,22);ctx.fill();ctx.fillStyle="#fff";ctx.fillText(r.category||"",P+18,P+25);
+      ctx.fillStyle="#3b2a1d";ctx.font="600 64px Lora";tl.forEach((l,i)=>ctx.fillText(l,P,P+120+i*76));
+      ctx.fillStyle="#fff";ctx.font="600 30px Onest";ctx.fillText([r.time?"⏱ "+mins(r.time):"",(r.tags||[]).map(t=>"#"+t).join("  ")].filter(Boolean).join("     "),P,P+120+tl.length*76+16)}
+    y=hh;
+    if(img){const ih=Math.round(W*0.62);if(real){const s=Math.max(W/img.naturalWidth,ih/img.naturalHeight),sw=W/s,sh=ih/s;ctx.drawImage(img,(img.naturalWidth-sw)/2,(img.naturalHeight-sh)/2,sw,sh,0,y,W,ih)}y+=ih}
+    y+=70;
+    const sec=(h)=>{if(real){ctx.fillStyle="#3b2a1d";ctx.font="600 48px Lora";ctx.fillText(h,P,y)}y+=40};
+    sec("Состојки");ctx.font="400 32px 'Source Serif 4'";
+    for(const l of ing){if(/:$/.test(l)){y+=18;if(real){ctx.fillStyle="#5e7a4a";ctx.font="italic 400 38px Lora";ctx.fillText(l.replace(/:$/,""),P,y+32)}ctx.font="400 32px 'Source Serif 4'";y+=50;continue}
+      const ws=wrapT(ctx,l.replace(/^[-•*]\s*/,""),W-2*P-40);ws.forEach((x,i)=>{if(real){ctx.fillStyle="#3b2a1d";if(!i){ctx.beginPath();ctx.arc(P+8,y+22,6,0,7);ctx.fillStyle="#9bb287";ctx.fill();ctx.fillStyle="#3b2a1d"}ctx.fillText(x,P+40,y+32)}y+=44});y+=8}
+    y+=50;sec("Подготовка");ctx.font="400 32px 'Source Serif 4'";
+    st.forEach((l,k)=>{const ws=wrapT(ctx,l,W-2*P-70);if(real){ctx.fillStyle="#f5c38e";ctx.beginPath();ctx.arc(P+22,y+22,22,0,7);ctx.fill();ctx.fillStyle="#3b2a1d";ctx.font="600 24px Onest";ctx.textAlign="center";ctx.fillText(String(k+1),P+22,y+31);ctx.textAlign="left";ctx.font="400 32px 'Source Serif 4'"}
+      ws.forEach(x=>{if(real){ctx.fillStyle="#3b2a1d";ctx.fillText(x,P+70,y+32)}y+=44});y+=14});
+    if(!st.length){if(real){ctx.fillStyle="#7a7368";ctx.fillText("Чекорите не се внесени.",P,y+32)}y+=50}
+    if(r.notes){y+=30;const ws=wrapT(ctx,r.notes,W-2*P);ctx.font="italic 400 30px Lora";ws.forEach(x=>{if(real){ctx.fillStyle="#7a7368";ctx.fillText(x,P,y+30)}y+=42});ctx.font="400 32px 'Source Serif 4'"}
+    y+=50;const foot=[r.author?"Автор: "+authLabel(r.author):"",!r.author&&r.source?"Извор: "+authLabel(r.source):""].filter(Boolean).join("");
+    if(real){ctx.fillStyle="#2e4a3b";ctx.fillRect(0,y,W,110);ctx.fillStyle="#fff";ctx.font="italic 500 36px Lora";ctx.fillText("Мои рецепти",P,y+66);ctx.font="400 26px Onest";ctx.textAlign="right";ctx.fillText(foot,W-P,y+64);ctx.textAlign="left"}
+    return y+110};
+  c.canvas.width=W;c.canvas.height=10;const H=draw(c,false);c.canvas.height=H;draw(c,true);
+  try{imgBlob=await new Promise((ok,no)=>c.canvas.toBlob(b=>b?ok(b):no(),"image/jpeg",0.9))}catch(e){imgBlob=null}
+  try{const pb=await new Promise((ok,no)=>c.canvas.toBlob(b=>b?ok(b):no(),"image/png"));pngOk(pb);imgPng=pb}catch(e){pngNo(e)}
+  let copied=false;if(clipP){try{await clipP;copied=true}catch(e){}}
+  if(copied)toast("Сликата е копирана. Сега залепи ја каде сакаш.");
+  if(!imgBlob){dlg.querySelector(".db").innerHTML='<p>Не успеав да ја направам сликата.</p>';return}
+  imgName=(r.title||"recept").replace(/[^\p{L}\p{N}]+/gu,"-").slice(0,60)+".jpg";
+  const u=URL.createObjectURL(imgBlob);const dl=true;
+  dlg.querySelector(".db").innerHTML=`<img src="${u}" alt="Слика од рецептот" style="width:100%;border-radius:16px;display:block"><div class="foot">${copied?'<span style="align-self:center;font-weight:600;color:var(--acc,#2e4a3b)">✓ Копирана. Залепи ја каде сакаш.</span>':'<button class="btn pri" id="cpimg">Копирај ја сликата</button>'}${dl?'<button class="btn" id="saveimg">${navigator.canShare?"Сподели или зачувај":"Зачувај ја сликата"}</button>':""}</div><p style="font-size:14px;color:var(--mute);margin:8px 0 0">Зачуваната слика можеш да ја пратиш на кого сакаш преку Viber, WhatsApp или порака. На телефон можеш и да ја притиснеш подолго за да ја зачуваш.</p>`}
+let imgPng=null;async function copyImg(){if(!imgPng)return;try{await navigator.clipboard.write([new ClipboardItem({"image/png":imgPng})]);toast("Сликата е копирана. Сега залепи ја каде сакаш.")}catch(e){toast("Прелистувачот не дозволи копирање. Зачувај ја сликата.")}}
+async function saveImg(){if(!imgBlob)return;const f=new File([imgBlob],imgName,{type:"image/jpeg"});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(e){if(e&&e.name==="AbortError")return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(imgBlob);a.download=imgName;document.body.appendChild(a);a.click();a.remove();toast("Сликата е зачувана.")}
+function openTrash(){const tr=all.filter(r=>r.deleted).sort((a,b)=>(b.deletedAt||0)-(a.deletedAt||0));
+  $("#trashd").innerHTML=`<div class="dh"><h2>Корпа</h2><button class="x" data-close aria-label="Затвори">✕</button></div><div class="db">${tr.length?`<ul class="tl2">${tr.map(r=>`<li><b>${esc(r.title)}</b><div class="shr"><button class="btn pri" data-tr="${esc(r.id)}">Врати</button><button class="btn ghost" data-tx="1">Избриши засекогаш</button></div><div class="tconf note" hidden style="margin-top:8px">Ова не може да се врати. Сигурно?<div class="shr"><button class="btn pri" data-txy="${esc(r.id)}">Да, избриши засекогаш</button></div></div></li>`).join("")}</ul>`:'<p style="color:var(--mute)">Корпата е празна.</p>'}</div>`;
+  if(!$("#trashd").open)$("#trashd").showModal()}
+
+function showSugg(){const sg=$("#sugg");if(!st.q){sg.classList.remove("on");sg.innerHTML="";return}
+  const ws=qWords(st.q);const hits=recipes.filter(r=>{const hay=normS([r.title,r.category,(r.tags||[]).join(" "),r.ingredients,r.steps,r.notes,r.author,r.source].join(" "));return ws.every(w=>hay.includes(w))});
+  sg.innerHTML=hits.length?hits.slice(0,6).map(r=>`<button type="button" data-o="${esc(r.id)}">${pid((r.photos||[])[0]||"")?`<img src="${purl(r.photos[0])}" alt="">`:`<span class="si"></span>`}<span><b>${esc(r.title)}</b><small>${esc(r.category||"")}${r.time?" · "+mins(r.time):""}</small></span></button>`).join("")+(hits.length>1?`<button type="button" class="all" id="sall">Прикажи ги сите (${hits.length})</button>`:""):'<p>Нема рецепт со тој збор.</p>';
+  sg.classList.add("on")}
+function toResults(){$("#sugg").classList.remove("on");$("#q").blur();$("#grid").scrollIntoView({behavior:"smooth",block:"start"})}
+$("#q").addEventListener("input",e=>{st.q=e.target.value.trim();render();showSugg()});
+$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();toResults()}if(e.key==="Escape")$("#sugg").classList.remove("on")});
+$("#q").addEventListener("focus",()=>{if(st.q)showSugg()});
+$("#sugg").addEventListener("mousedown",e=>e.preventDefault());
+$("#sugg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;e.preventDefault();e.stopPropagation();if(b.id==="sall"){toResults();return}$("#sugg").classList.remove("on");openView(b.dataset.o)});
+document.addEventListener("click",e=>{if(!e.target.closest(".sbox"))$("#sugg").classList.remove("on")});
+$("#sort").addEventListener("change",e=>{st.sort=e.target.value;saveFilters();render()});
+$("#add").addEventListener("click",()=>{if(!db){openSettings(true);return}openEdit(null)});
+$("#setb").addEventListener("click",()=>openSettings(false));
+
+let canImg=false;
+$("#phfile").addEventListener("change",async e=>{const fs=[...e.target.files];e.target.value="";if(!fs.length)return;toast("Ги качувам фотографиите…");const ids=await uploadPhotos(fs);editPhotos.push(...ids);drawPhs();if(ids.length)toast("Фотографиите се додадени. Притисни Зачувај.")});
+
+let openedHash=false;
+const rail=$("#bimg"),step=()=>Math.max(200,rail.clientWidth*0.8);
+$("#prv").addEventListener("click",()=>rail.scrollBy({left:-step(),behavior:"smooth"}));
+$("#nxt").addEventListener("click",()=>rail.scrollBy({left:step(),behavior:"smooth"}));
+rail.addEventListener("keydown",e=>{if(e.key==="ArrowRight"){rail.scrollBy({left:step(),behavior:"smooth"});e.preventDefault()}if(e.key==="ArrowLeft"){rail.scrollBy({left:-step(),behavior:"smooth"});e.preventDefault()}});
+rail.tabIndex=0;rail.setAttribute("aria-label","Последно додадени рецепти");
+addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(h&&recipes.some(r=>r.id===h)&&!$("#view").open)openView(h)});
+render();
+/* ===== Складиште: GitHub (recepti.json + slike/) ===== */
+var LOCALPH={};
+const BR="main";
+function ghRepo(){
+  try{const s=JSON.parse(localStorage.getItem("gh-repo")||"null");if(s&&s.owner&&s.repo)return s}catch(e){}
+  const h=location.hostname.match(/^([\w-]+)\.github\.io$/i);if(!h)return null;
+  const seg=location.pathname.split("/").filter(Boolean)[0];return{owner:h[1],repo:seg||h[1]+".github.io"}}
+const REPO=ghRepo();
+const tok=()=>localStorage.getItem("gh-token")||"";
+const API=p=>`https://api.github.com/repos/${REPO.owner}/${REPO.repo}/contents/${p}`;
+const hdr=()=>{const h={"Accept":"application/vnd.github+json"};if(tok())h.Authorization="Bearer "+tok();return h};
+const dec=b=>new TextDecoder().decode(Uint8Array.from(atob(String(b).replace(/\s/g,"")),c=>c.charCodeAt(0)));
+function b64bytes(u8){let s="";for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s)}
+const enc=t=>b64bytes(new TextEncoder().encode(t));
+async function ghGet(){
+  const r=await fetch(API("recepti.json")+"?ref="+BR+"&t="+Date.now(),{headers:hdr(),cache:"no-store"});
+  if(r.status===401){const e=new Error("auth");e.auth=true;throw e}
+  if(!r.ok)throw new Error("get "+r.status);
+  const j=await r.json();return{list:JSON.parse(dec(j.content)),sha:j.sha}}
+async function ghPut(path,b64,msg,sha){
+  const r=await fetch(API(path),{method:"PUT",headers:{...hdr(),"Content-Type":"application/json"},body:JSON.stringify({message:msg,content:b64,branch:BR,...(sha?{sha}:{})})});
+  if(r.status===401||r.status===403){const e=new Error("auth");e.auth=true;throw e}
+  if(r.status===409||r.status===422){const e=new Error("conflict");e.conflict=true;throw e}
+  if(!r.ok)throw new Error("put "+r.status);return r.json()}
+async function commit(mut,msg){
+  for(let i=0;;i++){
+    const{list,sha}=await ghGet();const nl=mut(list);
+    try{await ghPut("recepti.json",enc(JSON.stringify(nl,null,1)+"\n"),msg,sha);apply(nl);return}
+    catch(e){if(!e.conflict||i>=3)throw e}}}
+function apply(list){
+  all=(Array.isArray(list)?list:[]).filter(r=>r&&r.title);recipes=all.filter(r=>!r.deleted);
+  try{localStorage.setItem("rec-cache",JSON.stringify(all))}catch(e){}
+  const nt=all.length-recipes.length;$("#trash").hidden=!(nt&&db);$("#trash").textContent="Корпа ("+nt+")";
+  $("#warn").innerHTML="";loaded=true;render();
+  if(!openedHash){const h=location.hash.slice(1);if(h&&recipes.some(r=>r.id===h)){openedHash=true;openView(h)}}}
+col={doc:id=>({
+  set:d=>commit(l=>{const r={...d,id};const k=l.findIndex(x=>x.id===id);if(k<0)l.push(r);else l[k]=r;return l},(d.deleted?"Корпа: ":"Рецепт: ")+(d.title||id)),
+  delete:()=>commit(l=>l.filter(x=>x.id!==id),"Избришан рецепт: "+id)})};
+assets={upload:async f=>{
+  const blob=await shrink(f);const id=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,"0")).join("");
+  await ghPut("slike/"+id+".jpg",b64bytes(new Uint8Array(await blob.arrayBuffer())),"Фотографија",null);
+  LOCALPH[id]=URL.createObjectURL(blob);return id}};
+async function shrink(f){
+  try{const bm=await createImageBitmap(f);const s=Math.min(1,1400/Math.max(bm.width,bm.height));
+    const c=document.createElement("canvas");c.width=Math.round(bm.width*s);c.height=Math.round(bm.height*s);c.getContext("2d").drawImage(bm,0,0,c.width,c.height);
+    return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),"image/jpeg",0.85))}catch(e){return f}}
+/* Слика што уште не е објавена на страницата: земи ја директно од GitHub */
+document.addEventListener("error",e=>{const im=e.target;if(!(im instanceof HTMLImageElement)||im.dataset.fb||!REPO)return;
+  const m=(im.getAttribute("src")||"").match(/^slike\/([\w-]+)\.jpg$/);if(!m)return;im.dataset.fb="1";
+  im.src=`https://raw.githubusercontent.com/${REPO.owner}/${REPO.repo}/${BR}/slike/${m[1]}.jpg`},true);
+
+async function loadAll(){
+  try{if(REPO){const{list}=await ghGet();apply(list);return}}catch(e){if(e.auth){localStorage.removeItem("gh-token");db=null}}
+  try{const r=await fetch("recepti.json?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw 0;apply(await r.json())}
+  catch(e){if(!all.length){loaded=true;$("#warn").innerHTML='<div class="note">Нема интернет, а рецептите уште не се зачувани на телефонот. Пробај повторно кога ќе имаш интернет.</div>';render()}}}
+db=tok()&&REPO?true:null;
+try{const c=JSON.parse(localStorage.getItem("rec-cache")||"null");if(Array.isArray(c)&&c.length)apply(c)}catch(e){}
+loadAll();
+let lastLoad=Date.now();
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&Date.now()-lastLoad>30000){lastLoad=Date.now();loadAll()}});
+
+function openSettings(fromAdd){
+  const d=$("#setd"),has=!!tok();
+  const link=REPO?`https://github.com/settings/personal-access-tokens/new?name=${encodeURIComponent("Мои рецепти")}&description=${encodeURIComponent("Уредување рецепти од апликацијата")}&target_name=${encodeURIComponent(REPO.owner)}&expires_in=none&contents=write`:"https://github.com/settings/personal-access-tokens/new";
+  d.innerHTML=`<div class="dh"><h2>${fromAdd?"Додавање рецепти":"Поставки"}</h2><button class="x" data-close aria-label="Затвори">✕</button></div><div class="db">
+  ${has?`<p>✓ Овој уред е поврзан. Можеш да додаваш, уредуваш и бришеш рецепти.</p><div class="foot"><button class="btn ghost" id="tokoff">Исклучи уредување на овој уред</button></div>`:
+  `<p>${fromAdd?"Рецепти можеш секогаш да додаваш преку Claude: прати слика од рецептот и тој ќе се појави тука.":""} За да додаваш и уредуваш и директно од апликацијата, овој уред треба еднаш да се поврзе со GitHub:</p>
+  <ol style="line-height:1.6;padding-inline-start:22px">
+   <li><a href="${link}" target="_blank" rel="noopener">Отвори ја оваа страница на GitHub</a> (најави се ако те праша).</li>
+   <li>Кај <b>Repository access</b> избери <b>Only select repositories</b> и одбери <b>${esc(REPO?REPO.repo:"recepti")}</b>.</li>
+   <li>Кај <b>Permissions</b> → <b>Contents</b> избери <b>Read and write</b>.</li>
+   <li>Долу притисни <b>Generate token</b>, па копирај го кодот што почнува со <b>github_pat_</b>.</li>
+   <li>Залепи го тука и притисни Поврзи.</li></ol>
+  <label class="f">Код (token)<input id="tokin" autocomplete="off" placeholder="github_pat_…"></label>
+  <div class="foot"><button class="btn pri" id="tokok">Поврзи</button><button class="btn ghost" data-close>Откажи</button></div>`}
+  <p style="font-size:14px;color:var(--mute);margin-top:14px">Кодот останува само на овој уред.</p></div>`;
+  if(!d.open)d.showModal()}
+document.addEventListener("click",async e=>{const t=e.target.closest("button");if(!t)return;
+  if(t.id==="tokoff"){localStorage.removeItem("gh-token");db=null;$("#setd").close();render();toast("Уредувањето е исклучено на овој уред.")}
+  if(t.id==="tokok"){const v=$("#tokin").value.trim();if(!v)return;t.disabled=true;t.textContent="Проверувам…";
+    try{if(!REPO)throw 0;const r=await fetch(`https://api.github.com/repos/${REPO.owner}/${REPO.repo}`,{headers:{Authorization:"Bearer "+v,Accept:"application/vnd.github+json"}});const j=await r.json();
+      if(!r.ok||!j.permissions||!j.permissions.push)throw 0;
+      localStorage.setItem("gh-token",v);db=true;$("#setd").close();apply(all);toast("Поврзано! Сега можеш да додаваш рецепти.")}
+    catch(err){t.disabled=false;t.textContent="Поврзи";toast("Кодот не работи. Провери дали е избран рецептот и „Read and write“.")}}});
+
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));</script>
+</body>
+</html>
