@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs>
+<filter id="wob" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="9"/></filter>
+<filter id="paper"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="3" seed="7" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0 0.15  0 0 0 0.22 0"/><feComposite in2="SourceGraphic" operator="in"/><feBlend in="SourceGraphic" mode="multiply"/></filter>
+<pattern id="ging" width="64" height="64" patternUnits="userSpaceOnUse"><rect width="64" height="64" fill="#fffaf2"/><rect width="32" height="64" fill="#e06a55" opacity=".45"/><rect width="64" height="32" fill="#e06a55" opacity=".45"/></pattern>
+<pattern id="gingG" width="40" height="40" patternUnits="userSpaceOnUse"><rect width="40" height="40" fill="#fffaf2"/><rect width="20" height="40" fill="#7f9a6b" opacity=".5"/><rect width="40" height="20" fill="#7f9a6b" opacity=".5"/></pattern>
+</defs>
+<rect width="512" height="512" fill="#c89b6a" filter="url(#paper)"/>
+<g transform="rotate(-6 256 270)">
+<rect x="96" y="140" width="330" height="250" fill="#3b2a1d" opacity=".2" transform="translate(8,10)"/>
+<rect x="96" y="140" width="330" height="250" fill="#fffaf2" filter="url(#paper)"/>
+<g stroke="#9bb287" stroke-width="3"><path d="M116 250 H406"/>
+<path d="M116 290 H406"/>
+<path d="M116 330 H406"/>
+<path d="M116 370 H406"/></g>
+<path d="M96 200 H426" stroke="#e06a55" stroke-width="4"/>
+<text x="261" y="186" text-anchor="middle" font-family="Caveat" font-weight="700" font-size="54" fill="#3b2a1d">Мои рецепти</text>
+<text x="128" y="243" font-family="Caveat" font-size="38" fill="#7a7368">• брашно</text>
+<text x="128" y="283" font-family="Caveat" font-size="38" fill="#7a7368">• јајца</text>
+<path d="M330 300c-18-26-52-4-30 22l30 26 30-26c22-26-12-48-30-22z" fill="#e06a55" filter="url(#wob)"/>
+<rect x="190" y="118" width="140" height="42" fill="url(#gingG)" opacity=".92" transform="rotate(4 260 139)"/>
+</g></svg>
